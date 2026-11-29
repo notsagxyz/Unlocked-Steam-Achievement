@@ -1,138 +1,196 @@
-"""Draws the Unlocked! logo: a pixel-art trophy with the golden "rare achievement" glow on the
-dark Steam toast background. Original artwork (no Steam logo).
+"""Draws the Unlocked! icon: the Steam logo as Minecraft-style pixel art, over the golden
+"rare achievement" glow on the dark Steam toast background.
 
+The Steam logo paths are read from the local Steam install (steamui/sp.js, SteamLogo component).
 Run from the repository root: python tools/make_icon.py
 Writes src/main/resources/assets/unlocked/icon.png (256 px) and promo/icon_512.png.
 """
 import math
+import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-S = 1024  # work at 2x, downsample at the end
-
-# 16 x 16 trophy. . = empty, o = outline, d = dark gold, m = gold, l = light gold, w = shine
-TROPHY = [
-    "................",
-    "..oooooooooooo..",
-    ".oollllllllmmdo.",
-    "oo.olwllllmmdo.oo",
-    "o..olwllllmmdo..o",
-    "o..olllllmmmdo..o",
-    "oo.olllllmmmdo.oo",
-    ".oooolllmmmddoooo.",
-    "....ooommmddoo....",
-    "......oommdoo.....",
-    ".......omdo.......",
-    ".......omdo.......",
-    ".....oommddoo.....",
-    "....olllmmmddo....",
-    "....oooooooooo....",
-    "................",
-]
-COLORS = {
-    "o": (74, 42, 10, 255),
-    "d": (181, 112, 31, 255),
-    "m": (255, 184, 78, 255),
-    "l": (255, 222, 138, 255),
-    "w": (255, 250, 228, 255),
-}
+SP_JS = Path(r"C:\Program Files (x86)\Steam\steamui\sp.js")
+S = 1024          # work size, downsampled at the end
+GRID = 32         # pixel-art resolution of the logo
 
 
-def lerp(a, b, t):
-    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(len(a)))
+def steam_logo_paths():
+    text = SP_JS.read_text(encoding="utf-8", errors="ignore")
+    name = re.search(r"SteamLogo:\(\)=>([A-Za-z_$][\w$]*)", text).group(1)
+    start = text.index("function " + name + "(", text.index("SteamLogo:()=>"))
+    body = text[start:text.index("function ", start + 10)]
+    assert 'viewBox:"0 0 36 36"' in body
+    return re.findall(r'd:"([^"]+)"', body)
+
+
+def flatten(d, steps=32):
+    """SVG path data (M L H V C Z) to closed polygons in viewBox units."""
+    tokens = re.findall(r"[MLHVCZmlhvcz]|-?\d*\.?\d+(?:e-?\d+)?", d)
+    polys, cur = [], []
+    x = y = sx = sy = 0.0
+    i, cmd = 0, "M"
+
+    def num():
+        nonlocal i
+        v = float(tokens[i])
+        i += 1
+        return v
+
+    while i < len(tokens):
+        if tokens[i].isalpha():
+            cmd = tokens[i]
+            i += 1
+        rel = cmd.islower()
+        c = cmd.upper()
+        ox, oy = (x, y) if rel else (0.0, 0.0)
+        if c == "M":
+            if cur:
+                polys.append(cur)
+            x, y = ox + num(), oy + num()
+            sx, sy = x, y
+            cur = [(x, y)]
+            cmd = "l" if rel else "L"
+        elif c == "L":
+            x, y = ox + num(), oy + num()
+            cur.append((x, y))
+        elif c == "H":
+            x = ox + num()
+            cur.append((x, y))
+        elif c == "V":
+            y = oy + num()
+            cur.append((x, y))
+        elif c == "C":
+            x1, y1, x2, y2 = ox + num(), oy + num(), ox + num(), oy + num()
+            ex, ey = ox + num(), oy + num()
+            for s in range(1, steps + 1):
+                t = s / steps
+                u = 1 - t
+                cur.append((u ** 3 * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t ** 3 * ex,
+                            u ** 3 * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * ey))
+            x, y = ex, ey
+        elif c == "Z":
+            if cur:
+                polys.append(cur)
+            cur = []
+            x, y = sx, sy
+    if cur:
+        polys.append(cur)
+    return polys
+
+
+def logo_coverage(res):
+    """Logo rasterised at res x res over the 3..33 part of the viewBox (holes by XOR)."""
+    hi = res * 16
+    full = Image.new("1", (hi, hi), 0)
+    scale = hi / 30.0
+    for d in steam_logo_paths():
+        layer = Image.new("1", (hi, hi), 0)
+        for poly in flatten(d):
+            sub = Image.new("1", (hi, hi), 0)
+            ImageDraw.Draw(sub).polygon([((px - 3) * scale, (py - 3) * scale) for px, py in poly], fill=1)
+            layer = ImageChops.logical_xor(layer, sub)
+        full = ImageChops.logical_or(full, layer)
+    small = full.convert("L").resize((res, res), Image.BOX)
+    return [[small.getpixel((gx, gy)) / 255 for gx in range(res)] for gy in range(res)]
+
+
+def pixel_logo(cell):
+    """Pixel-art logo: light body, Steam-blue shading towards the bottom right, dark outline."""
+    cov = logo_coverage(GRID)
+    on = [[cov[y][x] >= 0.45 for x in range(GRID)] for y in range(GRID)]
+    img = Image.new("RGBA", (int(cell * (GRID + 2)), int(cell * (GRID + 2))), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    def block(gx, gy, col):
+        x0, y0 = (gx + 1) * cell, (gy + 1) * cell
+        d.rectangle((round(x0), round(y0), round(x0 + cell) - 1, round(y0 + cell) - 1), fill=col)
+
+    def filled(x, y):
+        return 0 <= x < GRID and 0 <= y < GRID and on[y][x]
+
+    outline = (14, 20, 27, 255)
+    for y in range(-1, GRID + 1):
+        for x in range(-1, GRID + 1):
+            if not filled(x, y) and any(filled(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                block(x, y, outline)
+    for y in range(GRID):
+        for x in range(GRID):
+            if not on[y][x]:
+                continue
+            edge_br = not filled(x + 1, y + 1)
+            t = (x + y) / (2 * GRID)
+            if edge_br:
+                col = (160, 184, 204, 255)        # soft shade on the lower right edge
+            else:
+                col = (255, 255, 255, 255) if t < 0.62 else (224, 233, 241, 255)
+            block(x, y, col)
+    return img
 
 
 def background():
     img = Image.new("RGBA", (S, S))
     px = img.load()
-    # Steam toast: radial-gradient(155% 100% at 0% 0%, #23262E, #0e141b), a bit lighter for an icon
     for y in range(S):
         for x in range(S):
             t = min(1.0, math.hypot(x / (1.4 * S), y / S))
-            px[x, y] = lerp((44, 48, 58, 255), (12, 17, 24, 255), t)
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, S - 1, S - 1), radius=int(S * 0.2), fill=255)
-    img.putalpha(mask)
-    return img, mask
+            a, b = (44, 48, 58), (12, 17, 24)
+            px[x, y] = tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
+    return img
 
 
-def rays():
-    """The rare-achievement conic glow, as soft golden rays around the centre."""
-    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    cx, cy = S / 2, S * 0.47
+def glow_layers(cx, cy):
+    rays = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(rays)
     n = 14
     for i in range(n):
-        a0 = (i / n) * 2 * math.pi
-        width = 0.10 if i % 2 == 0 else 0.06
+        a0 = i / n * 2 * math.pi
+        w = 0.10 if i % 2 == 0 else 0.06
         r = S * 0.62
-        pts = [(cx, cy),
-               (cx + r * math.sin(a0 - width), cy - r * math.cos(a0 - width)),
-               (cx + r * math.sin(a0 + width), cy - r * math.cos(a0 + width))]
-        d.polygon(pts, fill=(255, 184, 78, 70 if i % 2 == 0 else 40))
-    layer = layer.filter(ImageFilter.GaussianBlur(S * 0.012))
-    # fade the rays out towards the edges
+        d.polygon([(cx, cy), (cx + r * math.sin(a0 - w), cy - r * math.cos(a0 - w)),
+                   (cx + r * math.sin(a0 + w), cy - r * math.cos(a0 + w))],
+                  fill=(255, 190, 90, 105 if i % 2 == 0 else 60))
+    rays = rays.filter(ImageFilter.GaussianBlur(S * 0.012))
     fade = Image.new("L", (S, S), 0)
     fp = fade.load()
     for y in range(S):
         for x in range(S):
-            dist = math.hypot(x - cx, y - cy) / (S * 0.5)
-            fp[x, y] = max(0, min(255, int(255 * (1 - dist) * 1.6)))
-    layer.putalpha(Image.composite(layer.getchannel("A"), Image.new("L", (S, S), 0), fade))
-    return layer
+            fp[x, y] = max(0, min(255, int(255 * (1 - math.hypot(x - cx, y - cy) / (S * 0.5)) * 1.6)))
+    rays.putalpha(ImageChops.multiply(rays.getchannel("A"), fade))
 
-
-def glow():
-    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    r = S * 0.25
-    cx, cy = S / 2, S * 0.47
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 184, 78, 120))
-    return layer.filter(ImageFilter.GaussianBlur(S * 0.09))
-
-
-def trophy():
-    cell = S * 0.6 / 16
-    size = int(cell * 18)
-    layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    width = max(len(row) for row in TROPHY)
-    ox = (S - cell * width) / 2
-    oy = S * 0.47 - cell * 8
-    for gy, row in enumerate(TROPHY):
-        for gx, ch in enumerate(row):
-            if ch in COLORS:
-                x0 = ox + gx * cell
-                y0 = oy + gy * cell
-                d.rectangle((round(x0), round(y0), round(x0 + cell) - 1, round(y0 + cell) - 1), fill=COLORS[ch])
-    # drop shadow
-    shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    shadow.putalpha(layer.getchannel("A").point(lambda a: 150 if a else 0))
-    shadow = shadow.transform((S, S), Image.AFFINE, (1, 0, 0, 0, 1, -int(S * 0.02)))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(S * 0.015))
-    return shadow, layer
+    halo = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    r = S * 0.34
+    ImageDraw.Draw(halo).ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 184, 78, 175))
+    return rays, halo.filter(ImageFilter.GaussianBlur(S * 0.08))
 
 
 def main():
-    img, mask = background()
-    img.alpha_composite(rays())
-    img.alpha_composite(glow())
-    shadow, tro = trophy()
-    img.alpha_composite(shadow)
-    img.alpha_composite(tro)
-    # thin inner border like the Steam panels
-    border = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(border).rounded_rectangle((4, 4, S - 5, S - 5), radius=int(S * 0.2), outline=(255, 255, 255, 28), width=6)
-    img.alpha_composite(border)
-    img.putalpha(Image.composite(img.getchannel("A"), Image.new("L", (S, S), 0), mask))
+    cx, cy = S / 2, S / 2
+    img = background()
+    rays, halo = glow_layers(cx, cy)
+    img.alpha_composite(rays)
+    img.alpha_composite(halo)
+
+    cell = S * 0.56 / GRID
+    logo = pixel_logo(cell)
+    lx, ly = int(cx - logo.width / 2), int(cy - logo.height / 2)
+    shadow = Image.new("RGBA", logo.size, (0, 0, 0, 0))
+    shadow.putalpha(logo.getchannel("A").point(lambda a: 150 if a else 0))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(S * 0.012)), (lx, ly + int(S * 0.018)))
+    img.alpha_composite(logo, (lx, ly))
+
+    edge = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(edge).rounded_rectangle((4, 4, S - 5, S - 5), radius=int(S * 0.2), outline=(255, 255, 255, 28), width=6)
+    img.alpha_composite(edge)
+    shape = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, S - 1, S - 1), radius=int(S * 0.2), fill=255)
+    img.putalpha(shape)
 
     out = ROOT / "src/main/resources/assets/unlocked/icon.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
     img.resize((256, 256), Image.LANCZOS).save(out, optimize=True)
     promo = ROOT / "promo/icon_512.png"
-    promo.parent.mkdir(parents=True, exist_ok=True)
     img.resize((512, 512), Image.LANCZOS).save(promo, optimize=True)
     print("wrote", out, promo)
 
