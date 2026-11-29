@@ -18,9 +18,9 @@
 
 ## Features
 
-- **Matches Steam closely.** The toast is drawn from Steam's own stylesheet: the gradient, the faded Steam logo, the shadow, the icon frame and the 300 ms slide. The mod reads these from your local Steam install, so they follow Steam's own files.
+- **Matches Steam closely.** The toast is drawn from Steam's own stylesheet: the gradient, the faded Steam logo, the shadow, the icon frame and the 300 ms slide. Steam's logo shape and glow masks come built in, so you don't need Steam installed.
 - **Rare glow.** Challenge advancements (Adventuring Time, Monsters Hunted, A Balanced Diet…) get Steam's rotating gold ring around the icon.
-- **Steam's sound.** It plays Steam's real notification sound when it can find Steam, and falls back to a built-in chime when it can't.
+- **Steam's sound.** It plays Steam's notification sound, built into the mod. You can switch to a softer chime or your own file.
 - **Stacks like Steam.** Several unlocks stack in the corner and slide in and out together, flush to the edge of the screen.
 - **In-game editor.** Open it with `/steam` or from Mod Menu. Drag the popup anywhere (it snaps to edges and the center), resize it with the corner handle or the mouse wheel, then pick a background and a slide-in direction.
 - **Three backgrounds:** the Steam logo (default), the advancement's item, or none.
@@ -61,8 +61,8 @@ Download from **[GitHub Releases](https://github.com/notsagxyz/Unlocked-Steam-Ac
 | `/unlocked test` / `/unlocked test rare` | Show a test popup (normal / rare) |
 | `/unlocked demo` | Three popups in a row |
 | `/unlocked showcase` | About 20 seconds of popups with every background, for recording clips |
-| `/unlocked reload` | Reload the config, the sound and the Steam assets |
-| `/unlocked sound` | Show which sound, font and Steam files are in use |
+| `/unlocked reload` | Reload the config, the sound and the font |
+| `/unlocked sound` | Show which sound and font are in use |
 
 ## Configuration
 
@@ -76,18 +76,15 @@ Everything in the editor is saved to `config/unlocked.json`. That file also hold
 | `showDescription` | `true` | Shows the advancement's description line |
 | `rareEffects` | `true` | Gold glow on challenge advancements |
 | `playSound` / `volume` | `true` / `0.8` | Popup sound |
-| `useSteamSound` | `true` | Uses Steam's sound when Steam is installed |
+| `useSteamSound` | `true` | Steam's sound; `false` plays the built-in chime |
 | `customSoundPath` | `""` | Path to your own `.wav` or `.ogg` file |
 | `fontFolder` | `""` | Folder that holds the Motiva Sans font files (see below) |
 
-## Steam files and the font
+## Works without Steam
 
-The mod **doesn't ship any Steam files**. When the game starts, it looks for your Steam install (the registry on Windows, then the usual folders on Windows, macOS and Linux) and reads these from it:
+Everything the popup needs is inside the jar: Steam's notification sound, the Steam logo shape and the glow masks of the rare ring. The mod never reads Steam's files or anything else outside the game, so it looks and sounds the same whether or not Steam is installed.
 
-- the notification sound (`steamui/sounds/desktop_toast_default.wav`),
-- the Steam logo shape and the glow masks from Steam's UI files.
-
-If Steam isn't installed, the popup still works. It uses the built-in chime and a plain background.
+## The font
 
 Steam's UI font is **Motiva Sans**, which is a commercial font, so it isn't included. If you own it, put the `.otf`/`.ttf` files in `config/unlocked/fonts/` (or install them on your system) and the mod picks them up. Without it, the popup uses Arial, which is the next font in Steam's own CSS.
 

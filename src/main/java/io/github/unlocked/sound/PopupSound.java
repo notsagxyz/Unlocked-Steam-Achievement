@@ -7,7 +7,6 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.sound.sampled.AudioInputStream;
@@ -19,11 +18,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Plays the popup sound through javax.sound, so any .wav works, including the Steam file
- * on the player's own disk. Runs on its own thread so the game never stutters.
+ * Plays the popup sound through javax.sound, so any .wav works: the built-in Steam sound,
+ * the built-in chime or the player's own file. Runs on its own thread so the game never stutters.
  */
 public final class PopupSound {
-	private static final String BUNDLED = "/assets/unlocked/sounds/unlock.wav";
+	private static final String STEAM = "/assets/unlocked/sounds/steam_toast.wav";
+	private static final String CHIME = "/assets/unlocked/sounds/unlock.wav";
 	private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "Unlocked sound");
 		t.setDaemon(true);
@@ -46,18 +46,12 @@ public final class PopupSound {
 				if (!cfg.customSoundPath.isBlank() && Files.isRegularFile(Path.of(cfg.customSoundPath))) {
 					data = Files.readAllBytes(Path.of(cfg.customSoundPath));
 					from = "custom file " + cfg.customSoundPath;
-				} else if (cfg.useSteamSound) {
-					Optional<Path> steam = SteamSoundLocator.find(cfg.steamSoundFile);
-					if (steam.isPresent()) {
-						data = Files.readAllBytes(steam.get());
-						from = "Steam " + steam.get();
-					}
-				}
-				if (data == null) {
-					try (InputStream in = PopupSound.class.getResourceAsStream(BUNDLED)) {
+				} else {
+					String res = cfg.useSteamSound ? STEAM : CHIME;
+					try (InputStream in = PopupSound.class.getResourceAsStream(res)) {
 						if (in != null) {
 							data = in.readAllBytes();
-							from = "built-in chime";
+							from = cfg.useSteamSound ? "built-in Steam sound" : "built-in chime";
 						}
 					}
 				}

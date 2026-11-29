@@ -51,10 +51,8 @@ public final class UnlockedConfig {
 
 	/** Play a sound when a popup appears. */
 	public boolean playSound = true;
-	/** Look for a local Steam install and use its notification sound (never bundled). */
+	/** Steam's notification sound (built in); false plays the built-in chime instead. */
 	public boolean useSteamSound = true;
-	/** File inside the steamui/sounds folder of Steam, for example "deck_ui_achievement_toast.wav". */
-	public String steamSoundFile = "desktop_toast_default.wav";
 	/** Absolute path to any .wav file. Takes priority over everything else when set. */
 	public String customSoundPath = "";
 	/** 0.0 - 1.0, multiplied by the Minecraft master volume. */
@@ -107,7 +105,6 @@ public final class UnlockedConfig {
 		if (!background.equals("STEAM_LOGO") && !background.equals("ITEM_ICON") && !background.equals("NONE")) {
 			background = "STEAM_LOGO";
 		}
-		if (steamSoundFile == null || steamSoundFile.isBlank()) steamSoundFile = "desktop_toast_default.wav";
 		if (customSoundPath == null) customSoundPath = "";
 		if (fontFolder == null) fontFolder = "";
 	}

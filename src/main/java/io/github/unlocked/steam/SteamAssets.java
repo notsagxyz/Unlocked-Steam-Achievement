@@ -2,37 +2,33 @@ package io.github.unlocked.steam;
 
 import io.github.unlocked.UnlockedClient;
 import io.github.unlocked.config.UnlockedConfig;
-import io.github.unlocked.sound.SteamSoundLocator;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Everything that makes the toast look like Steam but cannot be shipped in the jar is read
- * from the player's own computer at runtime:
+ * The Steam look of the toast. The glow masks (from Steam's sp.css) and the Steam logo
+ * (from sp.js) ship inside the jar under assets/unlocked/steam. Fonts come from the player:
  *
  * <ul>
  *   <li>Fonts: Steam's stylesheet asks for {@code "Motiva Sans", Arial, Helvetica, sans-serif}.
  *       Motiva Sans is used when the player has it (config/unlocked/fonts or installed in the
  *       system); otherwise we fall back exactly like Steam does.</li>
  *   <li>The two glow masks of the rare achievement ring, which Steam embeds as PNG data in
- *       steamui/css/sp.css. Without Steam, a soft generated mask is used instead.</li>
+ *       steamui/css/sp.css, bundled as glow_root.png and glow_spin.png.</li>
  * </ul>
  */
 public final class SteamAssets {
+	private static final String RESOURCES = "/assets/unlocked/steam/";
 	private static final String[] FALLBACK_FAMILIES = {"Arial", "Helvetica", "SansSerif"};
 
 	private static volatile Map<Integer, Font> fonts = Map.of();
@@ -236,41 +232,24 @@ public final class SteamAssets {
 		rootMask = null;
 		spinMask = null;
 		maskSize = 0;
-		maskSource = "generated (Steam not found)";
-		Optional<Path> css = findSteamCss();
-		if (css.isEmpty()) return;
+		maskSource = "generated (missing from jar)";
 		try {
-			String text = new String(Files.readAllBytes(css.get()), StandardCharsets.UTF_8);
-			// Rule shared by both glow containers: "top:-20%;right:-20%;bottom:-20%;left:-20%;...mask-image"
-			int shared = text.indexOf("top:-20%;right:-20%;bottom:-20%;left:-20%;-webkit-mask-image:url(data:image/png;base64,");
-			if (shared < 0) return;
-			String rootData = dataUrlAfter(text, shared);
-			// The spinning container: animation-duration:18s ... mask-image in the same rule.
-			int spin = text.indexOf("animation-duration:18s", shared);
-			int ruleEnd = spin < 0 ? -1 : text.indexOf('}', spin);
-			int spinStart = spin < 0 ? -1 : text.indexOf("mask-image:url(data:image/png;base64,", spin);
-			String spinData = spinStart > 0 && spinStart < ruleEnd ? dataUrlAfter(text, spinStart) : null;
-			if (rootData == null || spinData == null) return;
-
-			BufferedImage a = ImageIO.read(new ByteArrayInputStream(Base64.getDecoder().decode(rootData)));
-			BufferedImage b = ImageIO.read(new ByteArrayInputStream(Base64.getDecoder().decode(spinData)));
+			BufferedImage a = readImage(RESOURCES + "glow_root.png");
+			BufferedImage b = readImage(RESOURCES + "glow_spin.png");
 			if (a == null || b == null || a.getWidth() != b.getWidth()) return;
 			maskSize = a.getWidth();
 			rootMask = alpha(a);
 			spinMask = alpha(b);
-			maskSource = "Steam " + css.get();
+			maskSource = "built-in";
 		} catch (Exception e) {
-			UnlockedClient.LOGGER.warn("Could not read the glow masks from Steam", e);
+			UnlockedClient.LOGGER.warn("Could not read the built-in glow masks", e);
 		}
 	}
 
-	private static String dataUrlAfter(String text, int from) {
-		String marker = "base64,";
-		int start = text.indexOf(marker, from);
-		if (start < 0) return null;
-		start += marker.length();
-		int end = text.indexOf(')', start);
-		return end < 0 ? null : text.substring(start, end).replace("\"", "").trim();
+	private static BufferedImage readImage(String path) throws java.io.IOException {
+		try (java.io.InputStream in = SteamAssets.class.getResourceAsStream(path)) {
+			return in == null ? null : ImageIO.read(in);
+		}
 	}
 
 	private static float[] alpha(BufferedImage img) {
@@ -291,7 +270,7 @@ public final class SteamAssets {
 
 	/**
 	 * The paths of Steam's own SteamLogo component (viewBox 0 0 36 36), which the desktop toast
-	 * shows faintly in its background. Read from steamui/sp.js; empty without Steam.
+	 * shows faintly in its background. Taken from steamui/sp.js and bundled as logo.txt.
 	 */
 	public static java.util.List<java.awt.geom.Path2D.Float> steamLogo() {
 		return logo;
@@ -299,42 +278,19 @@ public final class SteamAssets {
 
 	private static void loadLogo() {
 		logo = java.util.List.of();
-		logoSource = "none (Steam not found)";
-		Optional<Path> css = findSteamCss();
-		if (css.isEmpty()) return;
-		Path js = css.get().getParent().getParent().resolve("sp.js");
-		if (!Files.isRegularFile(js)) return;
-		try {
-			String text = new String(Files.readAllBytes(js), StandardCharsets.UTF_8);
-			java.util.regex.Matcher export = java.util.regex.Pattern.compile("SteamLogo:\\(\\)=>([A-Za-z_$][\\w$]*)").matcher(text);
-			if (!export.find()) return;
-			String fn = "function " + export.group(1) + "(";
-			int start = text.indexOf(fn, export.end());
-			if (start < 0) start = text.indexOf(fn);
-			if (start < 0) return;
-			int end = text.indexOf("function ", start + fn.length());
-			String body = text.substring(start, end < 0 ? Math.min(text.length(), start + 5000) : end);
-			if (!body.contains("viewBox:\"0 0 36 36\"")) return;
+		logoSource = "none (missing from jar)";
+		try (java.io.InputStream in = SteamAssets.class.getResourceAsStream(RESOURCES + "logo.txt")) {
+			if (in == null) return;
 			java.util.List<java.awt.geom.Path2D.Float> paths = new java.util.ArrayList<>();
-			java.util.regex.Matcher d = java.util.regex.Pattern.compile("d:\"([^\"]+)\"").matcher(body);
-			while (d.find()) paths.add(SvgPath.parse(d.group(1)));
+			for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")) {
+				if (!line.isBlank()) paths.add(SvgPath.parse(line.trim()));
+			}
 			if (!paths.isEmpty()) {
 				logo = java.util.List.copyOf(paths);
-				logoSource = "Steam " + js;
+				logoSource = "built-in";
 			}
 		} catch (Exception e) {
-			UnlockedClient.LOGGER.warn("Could not read the Steam logo", e);
+			UnlockedClient.LOGGER.warn("Could not read the built-in Steam logo", e);
 		}
-	}
-
-	private static Optional<Path> findSteamCss() {
-		Optional<Path> sound = SteamSoundLocator.find("desktop_toast_default.wav");
-		if (sound.isPresent()) {
-			// <steam>/steamui/sounds/x.wav -> <steam>/steamui/css/sp.css
-			Path css = sound.get().getParent().getParent().resolve("css").resolve("sp.css");
-			if (Files.isRegularFile(css)) return Optional.of(css);
-		}
-		File fallback = new File("C:\\Program Files (x86)\\Steam\\steamui\\css\\sp.css");
-		return fallback.isFile() ? Optional.of(fallback.toPath()) : Optional.empty();
 	}
 }
