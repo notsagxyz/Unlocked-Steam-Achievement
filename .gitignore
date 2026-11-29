@@ -40,7 +40,8 @@ replay_*.log
 *.jfr
 
 # local only
-promo/raw/
 .claude/
 *.log
-promo/VIDEO_Y_TWEET.md
+# promo material (gameplay footage, music, renders) stays local
+promo/*
+!promo/icon_512.png
