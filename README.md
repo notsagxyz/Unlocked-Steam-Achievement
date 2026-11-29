@@ -78,15 +78,13 @@ Everything in the editor is saved to `config/unlocked.json`. That file also hold
 | `playSound` / `volume` | `true` / `0.8` | Popup sound |
 | `useSteamSound` | `true` | Steam's sound; `false` plays the built-in chime |
 | `customSoundPath` | `""` | Path to your own `.wav` or `.ogg` file |
-| `fontFolder` | `""` | Folder that holds the Motiva Sans font files (see below) |
+| `fontFolder` | `""` | Folder with font files that replace the built-in Motiva Sans |
 
-## Works without Steam
+## Everything included
 
-Everything the popup needs is inside the jar: Steam's notification sound, the Steam logo shape and the glow masks of the rare ring. The mod never reads Steam's files or anything else outside the game, so it looks and sounds the same whether or not Steam is installed.
+Install the mod and you're done. Everything the popup needs is inside the jar: Steam's notification sound, the Motiva Sans font, the Steam logo shape and the glow masks of the rare ring. The mod never reads Steam's files or anything else outside the game, so it looks and sounds the same whether or not Steam is installed.
 
-## The font
-
-Steam's UI font is **Motiva Sans**, which is a commercial font, so it isn't included. If you own it, put the `.otf`/`.ttf` files in `config/unlocked/fonts/` (or install them on your system) and the mod picks them up. Without it, the popup uses Arial, which is the next font in Steam's own CSS.
+Characters Motiva Sans doesn't include (some punctuation and accents) are drawn with Arial, the next font in Steam's own CSS. To use other font files, put them in `config/unlocked/fonts/`.
 
 ## Building
 

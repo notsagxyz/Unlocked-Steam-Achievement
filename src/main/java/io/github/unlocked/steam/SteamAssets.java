@@ -17,12 +17,12 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * The Steam look of the toast. The glow masks (from Steam's sp.css) and the Steam logo
- * (from sp.js) ship inside the jar under assets/unlocked/steam. Fonts come from the player:
+ * (from sp.js) ship inside the jar under assets/unlocked/steam, and so does the font:
  *
  * <ul>
  *   <li>Fonts: Steam's stylesheet asks for {@code "Motiva Sans", Arial, Helvetica, sans-serif}.
- *       Motiva Sans is used when the player has it (config/unlocked/fonts or installed in the
- *       system); otherwise we fall back exactly like Steam does.</li>
+ *       Motiva Sans ships in the jar (assets/unlocked/fonts); files in config/unlocked/fonts
+ *       override it. Characters it lacks fall back to Arial, like Steam's CSS.</li>
  *   <li>The two glow masks of the rare achievement ring, which Steam embeds as PNG data in
  *       steamui/css/sp.css, bundled as glow_root.png and glow_spin.png.</li>
  * </ul>
@@ -156,6 +156,18 @@ public final class SteamAssets {
 		}
 
 		if (found.isEmpty()) {
+			// Built into the jar.
+			for (String[] f : new String[][] {{"Regular", "400"}, {"Medium", "500"}, {"Bold", "700"}}) {
+				try (java.io.InputStream in = SteamAssets.class.getResourceAsStream("/assets/unlocked/fonts/MotivaSans-" + f[0] + ".otf")) {
+					if (in != null) found.put(Integer.parseInt(f[1]), Font.createFont(Font.TRUETYPE_FONT, in));
+				} catch (Exception e) {
+					UnlockedClient.LOGGER.warn("Could not load the built-in font {}", f[0], e);
+				}
+			}
+			if (!found.isEmpty()) source = "built-in Motiva Sans";
+		}
+
+		if (found.isEmpty()) {
 			// Installed in the system?
 			for (String family : GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()) {
 				if (family.toLowerCase(Locale.ROOT).startsWith("motiva sans")) {
@@ -170,7 +182,7 @@ public final class SteamAssets {
 			Font regular = fallbackFont(400);
 			found.put(400, regular);
 			found.put(700, fallbackFont(700));
-			source = regular.getFamily() + " (Steam's CSS fallback; add Motiva Sans to " + folder + " for the exact look)";
+			source = regular.getFamily() + " (Steam's CSS fallback)";
 		}
 		fonts = Map.copyOf(found);
 		fontSource = source;
