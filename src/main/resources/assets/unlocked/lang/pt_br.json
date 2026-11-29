@@ -1,0 +1,22 @@
+{
+  "unlocked.popup.header": "Conquista desbloqueada!",
+  "unlocked.popup.header.rare": "Conquista rara desbloqueada!",
+  "unlocked.command.reloaded": "Configuração e som recarregados.",
+  "unlocked.command.sound": "Som do aviso: %s",
+  "unlocked.editor.title": "HUD do Unlocked!",
+  "unlocked.editor.hint": "Arraste para mover · Canto ou roda para escalar (%s) · Esc para sair",
+  "unlocked.editor.scale": "Tamanho: %s",
+  "unlocked.editor.reset": "Redefinir",
+  "unlocked.editor.done": "Pronto",
+  "unlocked.editor.background": "Fundo: %s",
+  "unlocked.editor.background.steam_logo": "Logo da Steam",
+  "unlocked.editor.background.item_icon": "Ícone do item",
+  "unlocked.editor.background.none": "Nenhum",
+  "unlocked.editor.slide": "Entrada: %s",
+  "unlocked.editor.slide.auto_of": "Auto (%s)",
+  "unlocked.editor.slide.bottom": "de baixo",
+  "unlocked.editor.slide.top": "de cima",
+  "unlocked.editor.slide.left": "da esquerda",
+  "unlocked.editor.slide.right": "da direita",
+  "unlocked.editor.slide.auto": "Auto"
+}

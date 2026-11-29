@@ -1,0 +1,22 @@
+{
+  "unlocked.popup.header": "Erfolg freigeschaltet!",
+  "unlocked.popup.header.rare": "Seltener Erfolg freigeschaltet!",
+  "unlocked.command.reloaded": "Konfiguration und Sound neu geladen.",
+  "unlocked.command.sound": "Benachrichtigungston: %s",
+  "unlocked.editor.title": "Unlocked!-HUD",
+  "unlocked.editor.hint": "Ziehen zum Verschieben · Ecke oder Mausrad für Größe (%s) · Esc zum Schließen",
+  "unlocked.editor.scale": "Größe: %s",
+  "unlocked.editor.reset": "Zurücksetzen",
+  "unlocked.editor.done": "Fertig",
+  "unlocked.editor.background": "Hintergrund: %s",
+  "unlocked.editor.background.steam_logo": "Steam-Logo",
+  "unlocked.editor.background.item_icon": "Gegenstandssymbol",
+  "unlocked.editor.background.none": "Keiner",
+  "unlocked.editor.slide": "Einblenden: %s",
+  "unlocked.editor.slide.auto_of": "Auto (%s)",
+  "unlocked.editor.slide.bottom": "von unten",
+  "unlocked.editor.slide.top": "von oben",
+  "unlocked.editor.slide.left": "von links",
+  "unlocked.editor.slide.right": "von rechts",
+  "unlocked.editor.slide.auto": "Auto"
+}

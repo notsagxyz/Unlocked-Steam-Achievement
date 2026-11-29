@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "unlocked",
+	"version": "${version}",
+	"name": "Unlocked! - Steam Achievement Popups",
+	"description": "Every advancement pops up like a Steam achievement: the real Steam toast, rare golden glow, sound and all. Drag, resize and restyle it in-game with /steam.",
+	"authors": [
+		"Notsag"
+	],
+	"contact": {
+		"homepage": "https://github.com/notsagxyz/Unlocked-Steam-Achievement",
+		"sources": "https://github.com/notsagxyz/Unlocked-Steam-Achievement",
+		"issues": "https://github.com/notsagxyz/Unlocked-Steam-Achievement/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/unlocked/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.unlocked.UnlockedClient"
+		],
+		"modmenu": [
+			"io.github.unlocked.ModMenuEntry"
+		]
+	},
+	"mixins": [
+		"unlocked.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "${minecraft_range}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}

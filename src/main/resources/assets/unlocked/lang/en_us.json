@@ -1,0 +1,22 @@
+{
+  "unlocked.popup.header": "Achievement Unlocked!",
+  "unlocked.popup.header.rare": "Rare Achievement Unlocked!",
+  "unlocked.command.reloaded": "Config and sound reloaded.",
+  "unlocked.command.sound": "Popup sound: %s",
+  "unlocked.editor.title": "Unlocked! HUD",
+  "unlocked.editor.hint": "Drag to move · Corner or wheel to resize (%s) · Esc to close",
+  "unlocked.editor.scale": "Size: %s",
+  "unlocked.editor.reset": "Reset",
+  "unlocked.editor.done": "Done",
+  "unlocked.editor.background": "Background: %s",
+  "unlocked.editor.background.steam_logo": "Steam logo",
+  "unlocked.editor.background.item_icon": "Item icon",
+  "unlocked.editor.background.none": "None",
+  "unlocked.editor.slide": "Slide in: %s",
+  "unlocked.editor.slide.auto_of": "Auto (%s)",
+  "unlocked.editor.slide.bottom": "from below",
+  "unlocked.editor.slide.top": "from above",
+  "unlocked.editor.slide.left": "from the left",
+  "unlocked.editor.slide.right": "from the right",
+  "unlocked.editor.slide.auto": "Auto"
+}

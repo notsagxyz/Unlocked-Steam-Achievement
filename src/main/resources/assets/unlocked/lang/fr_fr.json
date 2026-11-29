@@ -1,0 +1,22 @@
+{
+  "unlocked.popup.header": "Succès déverrouillé !",
+  "unlocked.popup.header.rare": "Succès rare déverrouillé !",
+  "unlocked.command.reloaded": "Configuration et son rechargés.",
+  "unlocked.command.sound": "Son de la notification : %s",
+  "unlocked.editor.title": "HUD d'Unlocked!",
+  "unlocked.editor.hint": "Glissez pour déplacer · Coin ou molette pour la taille (%s) · Échap pour fermer",
+  "unlocked.editor.scale": "Taille : %s",
+  "unlocked.editor.reset": "Réinitialiser",
+  "unlocked.editor.done": "Terminé",
+  "unlocked.editor.background": "Fond : %s",
+  "unlocked.editor.background.steam_logo": "Logo Steam",
+  "unlocked.editor.background.item_icon": "Icône de l'objet",
+  "unlocked.editor.background.none": "Aucun",
+  "unlocked.editor.slide": "Entrée : %s",
+  "unlocked.editor.slide.auto_of": "Auto (%s)",
+  "unlocked.editor.slide.bottom": "par le bas",
+  "unlocked.editor.slide.top": "par le haut",
+  "unlocked.editor.slide.left": "par la gauche",
+  "unlocked.editor.slide.right": "par la droite",
+  "unlocked.editor.slide.auto": "Auto"
+}

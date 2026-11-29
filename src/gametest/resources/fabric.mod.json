@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "unlocked-test",
+	"version": "1.0.0",
+	"name": "Unlocked! test",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"io.github.unlocked.test.UnlockedClientGameTest"
+		]
+	},
+	"depends": {
+		"unlocked": "*"
+	}
+}

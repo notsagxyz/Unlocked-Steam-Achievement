@@ -1,0 +1,22 @@
+{
+  "unlocked.popup.header": "¡Logro desbloqueado!",
+  "unlocked.popup.header.rare": "¡Logro raro desbloqueado!",
+  "unlocked.command.reloaded": "Configuración y sonido recargados.",
+  "unlocked.command.sound": "Sonido del aviso: %s",
+  "unlocked.editor.title": "HUD de Unlocked!",
+  "unlocked.editor.hint": "Arrastra para mover · Esquina o rueda para escalar (%s) · Esc para salir",
+  "unlocked.editor.scale": "Tamaño: %s",
+  "unlocked.editor.reset": "Restablecer",
+  "unlocked.editor.done": "Listo",
+  "unlocked.editor.background": "Fondo: %s",
+  "unlocked.editor.background.steam_logo": "Logo de Steam",
+  "unlocked.editor.background.item_icon": "Icono del ítem",
+  "unlocked.editor.background.none": "Ninguno",
+  "unlocked.editor.slide": "Entrada: %s",
+  "unlocked.editor.slide.auto_of": "Auto (%s)",
+  "unlocked.editor.slide.bottom": "desde abajo",
+  "unlocked.editor.slide.top": "desde arriba",
+  "unlocked.editor.slide.left": "desde la izquierda",
+  "unlocked.editor.slide.right": "desde la derecha",
+  "unlocked.editor.slide.auto": "Auto"
+}

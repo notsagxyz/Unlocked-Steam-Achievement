@@ -1,0 +1,20 @@
+pluginManagement {
+	repositories {
+		maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'unlocked'
+
+// One subproject per supported Minecraft range. Each folder holds a gradle.properties
+// with the exact Minecraft / Fabric API versions it compiles against.
+def targets = new File(settingsDir, 'versions').listFiles()
+	.findAll { new File(it, 'gradle.properties').exists() }
+	.collect { it.name }
+	.sort()
+targets.each { v ->
+	include ":$v"
+	project(":$v").projectDir = new File(settingsDir, "versions/$v")
+}
