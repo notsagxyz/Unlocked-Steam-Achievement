@@ -42,6 +42,6 @@ replay_*.log
 # local only
 .claude/
 *.log
-# promo material (gameplay footage, music, renders) stays local
-promo/*
-!promo/icon_512.png
+# local only: promo material and asset generator scripts
+promo/
+tools/
