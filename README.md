@@ -7,6 +7,8 @@
   <img src="https://img.shields.io/badge/Minecraft-1.20.1%20→%2026.3-62b47a?style=flat-square" alt="Minecraft 1.20.1 to 26.3">
   <img src="https://img.shields.io/badge/loader-Fabric%20%7C%20Forge%20%7C%20NeoForge-dbd0b4?style=flat-square" alt="Fabric, Forge and NeoForge">
   <img src="https://img.shields.io/badge/side-client-ffb84e?style=flat-square" alt="Client side">
+  <a href="https://modrinth.com/mod/unlocked-steam-achievement-popups-for-minecraft"><img src="https://img.shields.io/badge/Modrinth-download-1bd96a?style=flat-square&logo=modrinth&logoColor=white" alt="Modrinth"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/unlocked-steam-achievement-popups"><img src="https://img.shields.io/badge/CurseForge-download-f16436?style=flat-square&logo=curseforge&logoColor=white" alt="CurseForge"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/notsagxyz/Unlocked-Steam-Achievement?style=flat-square&color=8b929a" alt="MIT license"></a>
 </p>
 
@@ -59,7 +61,7 @@ Pick the jar for your loader and Minecraft version. Every file is named `unlocke
 | 1.20.2 | ✓ | ✓ | ✓ |
 | 1.20 – 1.20.1 | ✓ | ✓ | |
 
-Download from **[GitHub Releases](https://github.com/notsagxyz/Unlocked-Steam-Achievement/releases/latest)**. Modrinth and CurseForge pages are coming soon.
+Download from **[Modrinth](https://modrinth.com/mod/unlocked-steam-achievement-popups-for-minecraft)**, **[CurseForge](https://www.curseforge.com/minecraft/mc-mods/unlocked-steam-achievement-popups)** or **[GitHub Releases](https://github.com/notsagxyz/Unlocked-Steam-Achievement/releases/latest)**.
 
 **Requires:**
 
