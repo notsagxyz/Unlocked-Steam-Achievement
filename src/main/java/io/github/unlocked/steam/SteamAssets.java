@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.unlocked.compat.Platform;
 
 /**
  * The Steam look of the toast. The glow masks (from Steam's sp.css) and the Steam logo
@@ -128,7 +128,7 @@ public final class SteamAssets {
 		UnlockedConfig cfg = UnlockedConfig.get();
 		String configured = !cfg.fontFolder.isBlank() ? cfg.fontFolder : System.getProperty("unlocked.fontFolder", "");
 		Path folder = configured.isBlank()
-			? FabricLoader.getInstance().getConfigDir().resolve("unlocked").resolve("fonts")
+			? Platform.configDir().resolve("unlocked").resolve("fonts")
 			: Path.of(configured);
 		try {
 			Files.createDirectories(folder);

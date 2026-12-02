@@ -40,6 +40,7 @@ public final class Popup {
 			try {
 				icon = iconFactory.get();
 			} catch (RuntimeException e) {
+				io.github.unlocked.UnlockedClient.LOGGER.debug("Unlocked! could not build popup icon", e);
 				icon = ItemStack.EMPTY;
 			}
 			if (icon == null) icon = ItemStack.EMPTY;

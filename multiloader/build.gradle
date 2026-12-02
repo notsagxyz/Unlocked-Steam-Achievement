@@ -1,0 +1,95 @@
+plugins {
+	id 'dev.architectury.loom' version '1.17.494' apply false
+	id 'dev.architectury.loom-no-remap' version '1.17.494' apply false
+}
+
+def src = rootProject.file('../src')
+
+subprojects { p ->
+	// Minecraft 26.1+ ships unobfuscated: no remapping, no mappings.
+	def obfuscated = p.findProperty('obfuscated') != 'false'
+	apply plugin: obfuscated ? 'dev.architectury.loom' : 'dev.architectury.loom-no-remap'
+
+	def mc = p.property('minecraft_version')
+	def loader = p.property('loader')
+	def javaVersion = p.property('java_version').toInteger()
+	def fams = p.property('families').split(',').collect { it.trim() }
+
+	version = "${rootProject.property('mod_version')}+${loader}-mc${mc}"
+	group = rootProject.property('maven_group')
+	base { archivesName = rootProject.property('archives_base_name') }
+
+	sourceSets {
+		main {
+			java.srcDirs = [new File(src, 'main/java')] + fams.collect { new File(src, "${it}/java") }
+			resources.srcDirs = [new File(src, 'main/resources')] + fams.collect { new File(src, "${it}/resources") }
+		}
+	}
+
+	loom {
+		runConfigs.configureEach { ideConfigGenerated = false }
+		runs {
+			client {
+				runDir = rootProject.file("../run/${loader}-${mc}").path
+				vmArg '-Dunlocked.devDemo=true'
+				if (rootProject.hasProperty('smoke')) vmArg '-Dunlocked.smoke=true'
+				// -PsmokeWorld : create a world and earn real advancements instead.
+				if (rootProject.hasProperty('smokeWorld')) { vmArg '-Dunlocked.smoke=true'; vmArg '-Dunlocked.smokeWorld=true' }
+			}
+		}
+		if (loader == 'forge') {
+			forge { mixinConfig 'unlocked.mixins.json' }
+		}
+	}
+
+	repositories {
+		maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases/' }
+		maven { name = 'Forge'; url = 'https://maven.minecraftforge.net/' }
+	}
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${mc}"
+		if (obfuscated) mappings loom.officialMojangMappings()
+		if (loader == 'neoforge') {
+			neoForge "net.neoforged:neoforge:${p.property('loader_version')}"
+		} else {
+			forge "net.minecraftforge:forge:${mc}-${p.property('loader_version')}"
+		}
+	}
+
+	processResources {
+		def props = [
+			version        : project.version,
+			minecraft_range: p.property('minecraft_range'),
+			loader_range   : p.property('loader_range'),
+			pack_format    : p.property('pack_format'),
+			// NeoForge renamed these mods.toml fields: 'mandatory' -> 'type' (20.4), 'logoFile' -> 'iconFile' (26.2).
+			logo_key       : p.findProperty('logo_key') ?: 'logoFile',
+			dep_required   : p.findProperty('dep_required') ?: 'mandatory = true',
+		]
+		inputs.properties props
+		filesMatching(['META-INF/mods.toml', 'META-INF/neoforge.mods.toml', 'pack.mcmeta']) { expand props }
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.release = javaVersion
+		options.encoding = 'UTF-8'
+	}
+
+	// Compile and launch with the Java each Minecraft version expects (old loaders cannot run on Java 25).
+	java {
+		toolchain { languageVersion = JavaLanguageVersion.of(javaVersion) }
+	}
+
+	jar {
+		from(rootProject.file('../LICENSE')) { rename { "${it}_unlocked" } }
+		// Older Forge / NeoForge read the mixin config from the manifest instead of mods.toml.
+		manifest.attributes('MixinConfigs': 'unlocked.mixins.json')
+	}
+
+	tasks.register('release', Copy) {
+		from tasks.named(obfuscated ? 'remapJar' : 'jar')
+		into rootProject.file('../build/release')
+	}
+	tasks.named('build') { finalizedBy 'release' }
+}

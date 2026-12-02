@@ -1,7 +1,7 @@
 package io.github.unlocked.popup;
 
 import io.github.unlocked.UnlockedCommands;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.unlocked.compat.Platform;
 
 /**
  * Development only: with -Dunlocked.devDemo=true the demo plays by itself a few seconds after
@@ -9,7 +9,7 @@ import net.fabricmc.loader.api.FabricLoader;
  */
 final class DevDemo {
 	private static final boolean ENABLED = Boolean.getBoolean("unlocked.devDemo")
-		&& FabricLoader.getInstance().isDevelopmentEnvironment();
+		&& Platform.isDev();
 	private static long next = -1L;
 
 	private DevDemo() {

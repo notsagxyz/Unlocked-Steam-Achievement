@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.unlocked.compat.Platform;
 
 /** Plain JSON config stored in config/unlocked.json. Every field has a safe default. */
 public final class UnlockedConfig {
@@ -63,7 +63,7 @@ public final class UnlockedConfig {
 	}
 
 	public static Path path() {
-		return FabricLoader.getInstance().getConfigDir().resolve("unlocked.json");
+		return Platform.configDir().resolve("unlocked.json");
 	}
 
 	public static void load() {

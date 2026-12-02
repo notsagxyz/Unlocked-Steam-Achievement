@@ -1,0 +1,22 @@
+pluginManagement {
+	repositories {
+		maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+		maven { name = 'Architectury'; url = 'https://maven.architectury.dev/' }
+		maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases/' }
+		maven { name = 'Forge'; url = 'https://maven.minecraftforge.net/' }
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'unlocked-multiloader'
+
+// Forge and NeoForge builds. Fabric lives in the main build (versions/); both share src/.
+// Each targets/<loader>-<minecraft> folder holds the versions it compiles against.
+def targets = new File(settingsDir, 'targets').listFiles()
+	.findAll { new File(it, 'gradle.properties').exists() }
+	.collect { it.name }
+	.sort()
+targets.each { t ->
+	include ":$t"
+	project(":$t").projectDir = new File(settingsDir, "targets/$t")
+}

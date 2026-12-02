@@ -1,0 +1,8 @@
+{
+	"pack": {
+		"description": "Unlocked! resources",
+		"pack_format": ${pack_format},
+		"min_format": ${pack_format},
+		"max_format": ${pack_format}
+	}
+}

@@ -4,13 +4,13 @@
 
 <p align="center">
   <a href="https://github.com/notsagxyz/Unlocked-Steam-Achievement/releases/latest"><img src="https://img.shields.io/github/v/release/notsagxyz/Unlocked-Steam-Achievement?style=flat-square&color=1a9fff&label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Minecraft-1.21.1%20→%2026.3-62b47a?style=flat-square" alt="Minecraft 1.21.1 to 26.3">
-  <img src="https://img.shields.io/badge/loader-Fabric-dbd0b4?style=flat-square" alt="Fabric">
+  <img src="https://img.shields.io/badge/Minecraft-1.20.1%20→%2026.3-62b47a?style=flat-square" alt="Minecraft 1.20.1 to 26.3">
+  <img src="https://img.shields.io/badge/loader-Fabric%20%7C%20Forge%20%7C%20NeoForge-dbd0b4?style=flat-square" alt="Fabric, Forge and NeoForge">
   <img src="https://img.shields.io/badge/side-client-ffb84e?style=flat-square" alt="Client side">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/notsagxyz/Unlocked-Steam-Achievement?style=flat-square&color=8b929a" alt="MIT license"></a>
 </p>
 
-**Unlocked!** swaps Minecraft's advancement toasts for the Steam desktop achievement popup. It uses the same layout, font, slide-in timing and sound. Challenge advancements get the animated golden glow that Steam shows for rare achievements.
+**Unlocked!** swaps Minecraft's advancement toasts for the Steam desktop achievement popup. It uses the same layout, font, slide-in timing and sound. Challenge advancements get the animated golden glow that Steam shows for rare achievements. It runs on Fabric, Forge and NeoForge, from Minecraft 1.20.1 to 26.3.
 
 <p align="center">
   <img src="docs/demo.gif" alt="Mining diamonds and getting the Steam achievement popup" width="640">
@@ -22,7 +22,7 @@
 - **Rare glow.** Challenge advancements (Adventuring Time, Monsters Hunted, A Balanced Diet…) get Steam's rotating gold ring around the icon.
 - **Steam's sound.** It plays Steam's notification sound, built into the mod. You can switch to a softer chime or your own file.
 - **Stacks like Steam.** Several unlocks stack in the corner and slide in and out together, flush to the edge of the screen.
-- **In-game editor.** Open it with `/steam` or from Mod Menu. Drag the popup anywhere (it snaps to edges and the center), resize it with the corner handle or the mouse wheel, then pick a background and a slide-in direction.
+- **In-game editor.** Open it with `/steam`, from Mod Menu on Fabric, or from the Mods list on Forge and NeoForge. Drag the popup anywhere (it snaps to edges and the center), resize it with the corner handle or the mouse wheel, then pick a background and a slide-in direction.
 - **Three backgrounds:** the Steam logo (default), the advancement's item, or none.
 - **Slide-in direction:** *Auto* picks the nearest screen edge, like Steam. You can also force bottom, top, left or right.
 - **Client only.** It works on any server, because nothing is needed on the server side.
@@ -37,21 +37,34 @@
 
 ## Download
 
-| Minecraft | File |
-|---|---|
-| 26.3 | `unlocked-1.0.0+mc26.3.jar` |
-| 26.2 | `unlocked-1.0.0+mc26.2.jar` |
-| 26.1 – 26.1.2 | `unlocked-1.0.0+mc26.1.2.jar` |
-| 1.21.11 | `unlocked-1.0.0+mc1.21.11.jar` |
-| 1.21.9 – 1.21.10 | `unlocked-1.0.0+mc1.21.10.jar` |
-| 1.21.6 – 1.21.8 | `unlocked-1.0.0+mc1.21.8.jar` |
-| 1.21.5 | `unlocked-1.0.0+mc1.21.5.jar` |
-| 1.21.2 – 1.21.4 | `unlocked-1.0.0+mc1.21.4.jar` |
-| 1.21 – 1.21.1 | `unlocked-1.0.0+mc1.21.1.jar` |
+Pick the jar for your loader and Minecraft version. Every file is named `unlocked-1.1.0+<loader>-mc<version>.jar`.
+
+| Minecraft | Fabric | Forge | NeoForge |
+|---|:---:|:---:|:---:|
+| 26.3 | ✓ | ✓ | ✓ |
+| 26.2 | ✓ | ✓ | ✓ |
+| 26.1 – 26.1.2 | ✓ | ✓ | ✓ |
+| 1.21.11 | ✓ | ✓ | ✓ |
+| 1.21.9 – 1.21.10 | ✓ | ✓ | ✓ |
+| 1.21.6 – 1.21.8 | ✓ | ✓ | ✓ |
+| 1.21.5 | ✓ | ✓ | ✓ |
+| 1.21.4 | ✓ | ✓ | ✓ |
+| 1.21.3 | ✓ | ✓ | ✓ |
+| 1.21.2 | ✓ | | ✓ |
+| 1.21 – 1.21.1 | ✓ | ✓ | ✓ |
+| 1.20.6 | ✓ | ✓ | ✓ |
+| 1.20.5 | ✓ | | ✓ |
+| 1.20.4 | ✓ | ✓ | ✓ |
+| 1.20.3 | ✓ | ✓ | |
+| 1.20.2 | ✓ | ✓ | ✓ |
+| 1.20 – 1.20.1 | ✓ | ✓ | |
 
 Download from **[GitHub Releases](https://github.com/notsagxyz/Unlocked-Steam-Achievement/releases/latest)**. Modrinth and CurseForge pages are coming soon.
 
-**Requires:** [Fabric Loader](https://fabricmc.net/use/) 0.16+ and [Fabric API](https://modrinth.com/mod/fabric-api). **Optional:** [Mod Menu](https://modrinth.com/mod/modmenu), which adds a config button that opens the editor.
+**Requires:**
+
+- **Fabric:** [Fabric Loader](https://fabricmc.net/use/) 0.16+ and [Fabric API](https://modrinth.com/mod/fabric-api). [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds a config button that opens the editor.
+- **Forge** or **NeoForge:** nothing else. Just the loader for your Minecraft version.
 
 ## Commands
 
@@ -86,7 +99,11 @@ Everything in the editor is saved to `config/unlocked.json`. That file also hold
 ./gradlew build release
 ```
 
-This builds every Minecraft version at once and copies the jars to `build/release/`. Each version folder in `versions/` chooses the small version-specific source sets it needs from `src/`. The shared code lives in `src/main/java`.
+```powershell
+./gradlew -p multiloader build
+```
+
+The first command builds the Fabric jars, the second the Forge and NeoForge ones. Both copy them to `build/release/`. Each folder in `versions/` (Fabric) and `multiloader/targets/` (Forge, NeoForge) chooses the small version-specific source sets it needs from `src/`. The shared code lives in `src/main/java`.
 
 ## Credits and license
 

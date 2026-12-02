@@ -17,10 +17,10 @@
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"io.github.unlocked.UnlockedClient"
+			"io.github.unlocked.fabric.UnlockedFabric"
 		],
 		"modmenu": [
-			"io.github.unlocked.ModMenuEntry"
+			"io.github.unlocked.fabric.ModMenuEntry"
 		]
 	},
 	"mixins": [

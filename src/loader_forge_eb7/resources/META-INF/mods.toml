@@ -1,0 +1,21 @@
+modLoader = "javafml"
+loaderVersion = "${loader_range}"
+license = "MIT"
+issueTrackerURL = "https://github.com/notsagxyz/Unlocked-Steam-Achievement/issues"
+clientSideOnly = true
+
+[[mods]]
+modId = "unlocked"
+version = "${version}"
+displayName = "Unlocked! - Steam Achievement Popups"
+displayURL = "https://github.com/notsagxyz/Unlocked-Steam-Achievement"
+logoFile = "assets/unlocked/icon.png"
+authors = "Notsag"
+description = '''Every advancement pops up like a Steam achievement: the Steam toast, rare golden glow, sound and all. Drag, resize and restyle it in-game with /steam.'''
+
+[[dependencies.unlocked]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "CLIENT"

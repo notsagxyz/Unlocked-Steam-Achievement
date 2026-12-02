@@ -11,14 +11,14 @@ subprojects { p ->
 	def mc = p.property('minecraft_version')
 	def javaVersion = p.property('java_version').toInteger()
 
-	version = "${rootProject.property('mod_version')}+mc${mc}"
+	version = "${rootProject.property('mod_version')}+fabric-mc${mc}"
 	group = rootProject.property('maven_group')
 	base { archivesName = rootProject.property('archives_base_name') }
 
 	sourceSets {
 		main {
 			java.srcDirs = [rootProject.file('src/main/java')] + p.property('families').split(',').collect { rootProject.file("src/${it.trim()}/java") }
-			resources.srcDirs = [rootProject.file('src/main/resources')]
+			resources.srcDirs = [rootProject.file('src/main/resources')] + p.property('families').split(',').collect { rootProject.file("src/${it.trim()}/resources") }
 		}
 	}
 
@@ -28,6 +28,10 @@ subprojects { p ->
 			client {
 				runDir = rootProject.file("run/${mc}").path
 				vmArg '-Dunlocked.devDemo=true'
+				// gradlew :<version>:runClient -Psmoke : popups on the title screen, screenshot, quit.
+				if (rootProject.hasProperty('smoke')) vmArg '-Dunlocked.smoke=true'
+				// -PsmokeWorld : create a world and earn real advancements instead.
+				if (rootProject.hasProperty('smokeWorld')) { vmArg '-Dunlocked.smoke=true'; vmArg '-Dunlocked.smokeWorld=true' }
 			}
 		}
 	}
@@ -68,12 +72,12 @@ subprojects { p ->
 			modImplementation "net.fabricmc:fabric-loader:${rootProject.property('loader_version')}"
 			modImplementation "net.fabricmc.fabric-api:fabric-api:${p.property('fabric_api_version')}"
 			modCompileOnly("com.terraformersmc:modmenu:${p.property('modmenu_version')}") { transitive = false }
-			modLocalRuntime "com.terraformersmc:modmenu:${p.property('modmenu_version')}"
+			modLocalRuntime("com.terraformersmc:modmenu:${p.property('modmenu_version')}") { transitive = false }
 		} else {
 			implementation "net.fabricmc:fabric-loader:${rootProject.property('loader_version')}"
 			implementation "net.fabricmc.fabric-api:fabric-api:${p.property('fabric_api_version')}"
 			compileOnly("com.terraformersmc:modmenu:${p.property('modmenu_version')}") { transitive = false }
-			localRuntime "com.terraformersmc:modmenu:${p.property('modmenu_version')}"
+			localRuntime("com.terraformersmc:modmenu:${p.property('modmenu_version')}") { transitive = false }
 		}
 	}
 
