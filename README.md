@@ -39,7 +39,7 @@
 
 ## Download
 
-Pick the jar for your loader and Minecraft version. Every file is named `unlocked-1.1.0+<loader>-mc<version>.jar`.
+Pick the jar for your loader and Minecraft version. Every file is named `unlocked-1.1.1+<loader>-mc<version>.jar`.
 
 | Minecraft | Fabric | Forge | NeoForge |
 |---|:---:|:---:|:---:|
@@ -55,7 +55,7 @@ Pick the jar for your loader and Minecraft version. Every file is named `unlocke
 | 1.21.2 | ✓ | | ✓ |
 | 1.21 – 1.21.1 | ✓ | ✓ | ✓ |
 | 1.20.6 | ✓ | ✓ | ✓ |
-| 1.20.5 | ✓ | | ✓ |
+| 1.20.5 | ✓ | | |
 | 1.20.4 | ✓ | ✓ | ✓ |
 | 1.20.3 | ✓ | ✓ | |
 | 1.20.2 | ✓ | ✓ | ✓ |

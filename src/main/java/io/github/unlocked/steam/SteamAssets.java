@@ -91,10 +91,50 @@ public final class SteamAssets {
 		while (i < text.length()) {
 			int cp = text.codePointAt(i);
 			int n = Character.charCount(cp);
-			styled.addAttribute(java.awt.font.TextAttribute.FONT, font.canDisplay(cp) ? font : fallback, i, i + n);
+			Font use = font.canDisplay(cp) ? font
+				: fallback.canDisplay(cp) ? fallback
+				: scriptFont(cp, weight, font.getSize2D());
+			styled.addAttribute(java.awt.font.TextAttribute.FONT, use, i, i + n);
 			i += n;
 		}
 		return styled;
+	}
+
+	/**
+	 * Neither Motiva Sans nor Arial has Japanese, Chinese or Korean glyphs (Steam itself uses the
+	 * system's fonts for those), so other scripts use the first installed font that can draw them.
+	 */
+	private static final String[] SCRIPT_FAMILIES = {
+		// Japanese
+		"Yu Gothic UI", "Yu Gothic", "Meiryo UI", "Meiryo", "MS UI Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+		// Chinese
+		"Microsoft YaHei UI", "Microsoft YaHei", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang SC", "PingFang TC",
+		// Korean
+		"Malgun Gothic", "Apple SD Gothic Neo",
+		// Linux and catch-alls
+		"Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK KR", "Noto Sans", "Segoe UI", "Arial Unicode MS",
+	};
+	private static final Map<String, Font> SCRIPT_FONTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+	private static Font scriptFont(int cp, int weight, float px) {
+		String key = Character.UnicodeScript.of(cp) + "/" + weight;
+		Font base = SCRIPT_FONTS.computeIfAbsent(key, k -> findScriptFont(cp, weight));
+		return base.deriveFont(px);
+	}
+
+	private static Font findScriptFont(int cp, int weight) {
+		int style = weight >= 600 ? Font.BOLD : Font.PLAIN;
+		java.util.Set<String> installed = new java.util.HashSet<>();
+		for (String name : GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames(Locale.ROOT)) {
+			installed.add(name.toLowerCase(Locale.ROOT));
+		}
+		for (String family : SCRIPT_FAMILIES) {
+			if (!installed.contains(family.toLowerCase(Locale.ROOT))) continue;
+			Font f = new Font(family, style, 12);
+			if (f.canDisplay(cp)) return f;
+		}
+		// Java's logical sans-serif font maps to the system's fonts for every script it knows.
+		return new Font(Font.SANS_SERIF, style, 12);
 	}
 
 	public static float textWidth(java.awt.Graphics2D g, String text, Font font) {
